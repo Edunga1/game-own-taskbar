@@ -14,7 +14,9 @@ func setup(canvas_size: Vector2i, character_data: Array[CharacterData]) -> void:
 
 
 func show_characters(character_data: Array[CharacterData]) -> void:
-  for character in characters.get_children():
-    character.free()
-  for data: CharacterData in character_data:
-    characters.add_child(Character.new(data, ground))
+  # remove from the end
+  while characters.get_child_count() > character_data.size():
+    characters.get_child(-1).free()
+  # add to the end
+  while characters.get_child_count() < character_data.size():
+    characters.add_child(Character.new(character_data[characters.get_child_count()], ground))

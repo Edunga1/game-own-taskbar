@@ -31,6 +31,30 @@ tooltip_text = "Load Character"
 focus_mode = 0
 text = "+"
 
+[node name="CountLabel" type="Label" parent="UI/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FewerButton" type="Button" parent="UI/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+tooltip_text = "Fewer Characters"
+focus_mode = 0
+text = "<"
+
+[node name="MoreButton" type="Button" parent="UI/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+tooltip_text = "More Characters"
+focus_mode = 0
+text = ">"
+
 [node name="OnTopCheck" type="CheckBox" parent="UI/Menu" unique_id=449856525]
 unique_name_in_owner = true
 layout_mode = 2

@@ -3,14 +3,23 @@ extends Node2D
 const BUILTIN_CHARACTERS_DIR := "res://characters/builtin"
 const EXTENSION_CHARACTERS_DIR := "user://characters"
 const SNAP_DISTANCE := 16
+const MAX_CHARACTER_COUNT := 20
 
 var world_shape := PackedVector2Array()
 var drag_offset := Vector2i.ZERO
+var loaded_characters: Array[CharacterData] = []
+var character_count := 0:
+  set(count):
+    character_count = clampi(count, 0, MAX_CHARACTER_COUNT)
+    count_label.text = str(character_count)
 
 @onready var world: World = $World
 @onready var menu: HBoxContainer = $UI/Menu
 @onready var load_button: Button = %LoadButton
 @onready var character_dialog: FileDialog = %CharacterDialog
+@onready var count_label: Label = %CountLabel
+@onready var fewer_button: Button = %FewerButton
+@onready var more_button: Button = %MoreButton
 @onready var move_handle: Button = %MoveHandle
 @onready var on_top_check: CheckBox = %OnTopCheck
 @onready var close_button: Button = %CloseButton
@@ -20,7 +29,9 @@ func _ready() -> void:
   var canvas_size := _cover_usable_screen()
   world.shape_changed.connect(_on_world_shape_changed)
   menu.item_rect_changed.connect(_update_mouse_passthrough)
-  world.setup(canvas_size, _load_characters())
+  loaded_characters = _load_characters()
+  character_count = loaded_characters.size()
+  world.setup(canvas_size, _appearing_characters())
   _setup_menu()
 
 
@@ -39,6 +50,8 @@ func _setup_menu() -> void:
   move_handle.gui_input.connect(_on_move_handle_gui_input)
   load_button.pressed.connect(character_dialog.popup)
   character_dialog.dir_selected.connect(_on_character_dir_selected)
+  fewer_button.pressed.connect(_change_character_count.bind(-1))
+  more_button.pressed.connect(_change_character_count.bind(1))
 
 
 func _load_characters() -> Array[CharacterData]:
@@ -49,9 +62,24 @@ func _load_characters() -> Array[CharacterData]:
   return extensions
 
 
+func _appearing_characters() -> Array[CharacterData]:
+  var appearing: Array[CharacterData] = []
+  for index in character_count:
+    appearing.append(loaded_characters[mini(index, loaded_characters.size() - 1)])
+  return appearing
+
+
+func _change_character_count(change: int) -> void:
+  character_count += change
+  world.show_characters(_appearing_characters())
+
+
 func _on_character_dir_selected(source_dir: String) -> void:
   if CharacterData.install(source_dir, EXTENSION_CHARACTERS_DIR) > 0:
-    world.show_characters(_load_characters())
+    loaded_characters = _load_characters()
+    character_count = loaded_characters.size()
+    world.show_characters([])
+    world.show_characters(_appearing_characters())
   else:
     OS.alert("No character folder found in the selected folder.", "Load Character")
 
