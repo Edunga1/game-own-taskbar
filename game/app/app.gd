@@ -2,6 +2,7 @@ extends Node2D
 
 const BUILTIN_CHARACTERS_DIR := "res://characters/builtin"
 const EXTENSION_CHARACTERS_DIR := "user://characters"
+const SNAP_DISTANCE := 16
 
 var world_shape := PackedVector2Array()
 var drag_offset := Vector2i.ZERO
@@ -65,7 +66,28 @@ func _on_move_handle_gui_input(event: InputEvent) -> void:
   if button and button.button_index == MOUSE_BUTTON_LEFT and button.pressed:
     drag_offset = DisplayServer.mouse_get_position() - get_window().position
   elif motion and motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
-    get_window().position = DisplayServer.mouse_get_position() - drag_offset
+    get_window().position = _snapped_to_screen_edges(DisplayServer.mouse_get_position() - drag_offset)
+
+
+func _snapped_to_screen_edges(window_position: Vector2i) -> Vector2i:
+  var polygon := get_window().mouse_passthrough_polygon
+  var bounds := Rect2(polygon[0], Vector2.ZERO)
+  for point in polygon:
+    bounds = bounds.expand(point)
+  var visible_rect := Rect2i(bounds).intersection(Rect2i(Vector2i.ZERO, get_window().size))
+  visible_rect.position += window_position
+  var screen := DisplayServer.screen_get_usable_rect(DisplayServer.SCREEN_WITH_MOUSE_FOCUS)
+  var to_near_edges := screen.position - visible_rect.position
+  var to_far_edges := screen.end - visible_rect.end
+  return window_position + Vector2i(
+    _snap_shift(to_near_edges.x, to_far_edges.x),
+    _snap_shift(to_near_edges.y, to_far_edges.y),
+  )
+
+
+func _snap_shift(to_near_edge: int, to_far_edge: int) -> int:
+  var shift := to_near_edge if absi(to_near_edge) < absi(to_far_edge) else to_far_edge
+  return shift if absi(shift) <= SNAP_DISTANCE else 0
 
 
 func _cover_usable_screen() -> Vector2i:
