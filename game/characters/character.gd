@@ -4,7 +4,7 @@ extends Node2D
 var data: CharacterData
 var ground: Ground
 var look: Look
-var target := Vector2.ZERO
+var state: CharacterState
 
 
 func _init(character_data: CharacterData, walk_ground: Ground) -> void:
@@ -16,16 +16,18 @@ func _init(character_data: CharacterData, walk_ground: Ground) -> void:
 
 
 func _ready() -> void:
-  position = _next_target()
-  target = _next_target()
+  position = random_point(0.0, 1.0)
+  state = IdleState.new(self)
 
 
 func _process(delta: float) -> void:
-  position = position.move_toward(target, data.speed * delta)
-  if position == target:
-    target = _next_target()
-  look.face(target - position)
+  state = state.update(self, delta)
 
 
-func _next_target() -> Vector2:
-  return ground.random_point(look.bounding_radius())
+func random_point(from_ratio: float, to_ratio: float) -> Vector2:
+  return ground.random_point(look.bounding_radius(), from_ratio, to_ratio)
+
+
+func walk_toward(point: Vector2, delta: float) -> void:
+  position = position.move_toward(point, data.speed * delta)
+  look.face(point - position)

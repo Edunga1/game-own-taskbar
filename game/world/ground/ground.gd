@@ -41,12 +41,11 @@ func build(canvas_size: Vector2i) -> void:
   ])
 
 
-func random_point(margin: float) -> Vector2:
+func random_point(margin: float, from_ratio := 0.0, to_ratio := 1.0) -> Vector2:
   var side := front_left - back_left
   var side_margin := margin * side.length() / side.y
   var y := randf_range(back_left.y + margin, front_left.y - margin)
   var depth := inverse_lerp(back_left.y, front_left.y, y)
-  return Vector2(
-    randf_range(lerpf(back_left.x, front_left.x, depth) + side_margin, lerpf(back_right.x, front_right.x, depth) - side_margin),
-    y,
-  )
+  var left := maxf(lerpf(back_left.x, front_left.x, depth) + side_margin, lerpf(front_left.x, front_right.x, from_ratio))
+  var right := minf(lerpf(back_right.x, front_right.x, depth) - side_margin, lerpf(front_left.x, front_right.x, to_ratio))
+  return Vector2(randf_range(left, right), y)
