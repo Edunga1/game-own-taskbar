@@ -4,6 +4,7 @@ extends Sprite2D
 const META_FILE := "res://world/ground/builtin/mainland/ground.json"
 const STYLE := "pixel"
 const OUTLINE_PADDING := 1.0
+const OUTLINE_HEADROOM := 48.0
 
 var back_left := Vector2.ZERO
 var back_right := Vector2.ZERO
@@ -31,8 +32,13 @@ func build(canvas_size: Vector2i) -> void:
 
   var area := drawn.grow(OUTLINE_PADDING)
   var outset := surface[3].x - area.position.x
+  var headroom_top := area.position.y - OUTLINE_HEADROOM / scale.y
   outline = transform * PackedVector2Array([
     Vector2(surface[0].x - outset, area.position.y),
+    area.position,
+    Vector2(area.position.x, headroom_top),
+    Vector2(area.end.x, headroom_top),
+    Vector2(area.end.x, area.position.y),
     Vector2(surface[1].x + outset, area.position.y),
     Vector2(area.end.x, surface[2].y),
     Vector2(area.end.x, drawn.end.y),
