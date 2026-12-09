@@ -1,5 +1,9 @@
 {
   "speed": 70,
+  "shadow": {
+    "size": 28,
+    "offset_y": 18
+  },
   "look": {
     "type": "shape",
     "shape": "triangle",

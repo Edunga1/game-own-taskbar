@@ -1,5 +1,9 @@
 {
   "speed": 50,
+  "shadow": {
+    "size": 24,
+    "offset_y": 16
+  },
   "look": {
     "type": "shape",
     "shape": "circle",

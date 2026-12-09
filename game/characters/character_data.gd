@@ -6,6 +6,7 @@ const MANIFEST_FILE := "character.json"
 var id: String
 var dir: String
 var speed: float
+var shadow: Dictionary
 var look: Dictionary
 
 
@@ -34,6 +35,7 @@ static func from_dict(dict: Dictionary, character_dir: String) -> CharacterData:
   data.id = character_dir.get_file()
   data.dir = character_dir
   data.speed = dict.speed
+  data.shadow = dict.get("shadow", {})
   data.look = dict.look
   return data
 

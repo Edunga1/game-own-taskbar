@@ -15,6 +15,7 @@ func _init(character_data: CharacterData, walk_ground: Ground) -> void:
   ground = walk_ground
   name = data.id
   look = data.create_look()
+  add_child(FootShadow.new(data.shadow, look.bounding_radius()))
   add_child(look)
   emote = EMOTE_SCENE.instantiate()
   emote.position = Vector2(0.0, -look.bounding_radius())
